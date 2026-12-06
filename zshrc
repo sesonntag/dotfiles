@@ -160,7 +160,7 @@ else
     # alias for using users vim setup when being root/sudo
     alias rvim='sudo -E vim'
 
-    if [[ "$OS" == "Debian"* || "$OS" == "Ubuntu"* ]]; then
+    if [[ "$OS" == "Debian"* || "$OS" == "Ubuntu"* || "$OS" == "LMDE"* || "$OS" == "Linux Mint"* ]]; then
         # alias for debian system updates
         alias sudo_update='sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean'
 
