@@ -101,7 +101,7 @@ export LANG=en_US.UTF-8
 if [[ "$OSTYPE" == "darwin"* ]]; then
 
     # initialize homebrew
-    eval "$(/opt/homebrew/bin/brew shellenv)" >> /Users/sebastian/.zprofile
+    eval "$(/opt/homebrew/bin/brew shellenv)" >> /Users/$USER/.zprofile
 
     # aliases for keeping brew clean
     alias brewup='brew update; brew upgrade; brew cleanup; brew doctor; brew upgrade --cask'
@@ -122,23 +122,23 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 
       # >>> conda initialize >>>
       # !! Contents within this block are managed by 'conda init' !!
-      __conda_setup="$('/Users/sebastian/.opt/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+      __conda_setup="$('/Users/$USER/.opt/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
       if [ $? -eq 0 ]; then
           eval "$__conda_setup"
       else
-          if [ -f "/Users/sebastian/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
+          if [ -f "/Users/$USER/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
             #. "/opt/anaconda3/etc/profile.d/conda.sh"  # commented out by conda initialize
           else
-            export PATH="/Users/sebastian/.opt/miniconda3/bin:$PATH"
+# export PATH="/Users/sebastian/.opt/miniconda3/bin:$PATH"  # commented out by conda initialize
           fi
       fi
       unset __conda_setup
       # <<< conda initialize <<<
 
     # Add deno completions to search path
-    if [[ ":$FPATH:" != *":/Users/sebastian/.zsh/completions:"* ]]; then export FPATH="/Users/sebastian/.zsh/completions:$FPATH"; fi
+    if [[ ":$FPATH:" != *":/Users/$USER/.zsh/completions:"* ]]; then export FPATH="/Users/sebastian/.zsh/completions:$FPATH"; fi
 
-    . "/Users/sebastian/.deno/env"
+    . "/Users/$USER/.deno/env"
     # Initialize zsh completions (added by deno install script)
     autoload -Uz compinit
     compinit
@@ -155,12 +155,12 @@ else
     fi
 
 	# export for calvados env
-	export PMDTECPY='/home/desonnse/Code/calvados/chiffre/40_Code'
+	export PMDTECPY='/home/$USER/Code/calvados/chiffre/40_Code'
 
     # alias for using users vim setup when being root/sudo
     alias rvim='sudo -E vim'
 
-    if [[ "$OS" == "Debian"* ]]; then
+    if [[ "$OS" == "Debian"* || "$OS" == "Ubuntu"* ]]; then
         # alias for debian system updates
         alias sudo_update='sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean'
 
@@ -168,41 +168,13 @@ else
 
         # >>> conda initialize >>>
         # !! Contents within this block are managed by 'conda init' !!
-        __conda_setup="$('/home/desonnse/.opt/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
+        __conda_setup="$('/home/$USER/.opt/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
         if [ $? -eq 0 ]; then
             eval "$__conda_setup"
         else
-            if [ -f "/home/desonnse/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
+            if [ -f "/home/$USER/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
             else
-                export PATH="/home/desonnse/.opt/miniconda3/bin:$PATH"
-            fi
-        fi
-        unset __conda_setup
-        # <<< conda initialize <<<
-
-    elif [[ "$OS" == "Ubuntu"* ]]; then
-        # alias for ubuntu based system updates
-        alias sudo_update='sudo apt update && sudo apt upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean'
-
-    elif [[ "$OS" == "Linux Mint"* ]]; then
-        # alias for debian system updates
-        alias sudo_update='sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean'
-
-    elif [[ "$OS" == "LMDE"* ]]; then
-        # alias for lmde system updates
-        alias sudo_update='sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean'
-
-        # conda related stuff
-
-        # >>> conda initialize >>>
-        # !! Contents within this block are managed by 'conda init' !!
-        __conda_setup="$('/home/desonnse/.opt/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-        if [ $? -eq 0 ]; then
-            eval "$__conda_setup"
-        else
-            if [ -f "/home/desonnse/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
-            else
-                export PATH="/home/desonnse/.opt/miniconda3/bin:$PATH"
+# export PATH="/home/desonnse/.opt/miniconda3/bin:$PATH"  # commented out by conda initialize
             fi
         fi
         unset __conda_setup
