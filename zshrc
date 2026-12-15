@@ -4,12 +4,12 @@
 # Title: zshrc
 # Description: zsh configuration file
 # Author: Sebastian Sonntag
-# Date: 2026-12-06
-# License:MIT
+# Date: 2026-12-15
+# License: MIT
 #*******************************************************************************
 
 # Path to your oh-my-zsh installation.
-export ZSH=~/.oh-my-zsh
+export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load.
 #ZSH_THEME="robbyrussell"
@@ -23,177 +23,161 @@ COMPLETION_WAITING_DOTS="true"
 
 # Load following plugins. Add wisely, as too many plugins slow down shell startup.
 plugins=(
-colored-man-pages
-colorize
-command-not-found
-copyfile
-cp
-dirhistory
-extract
-git
-history
-sudo
-web-search
+    colored-man-pages
+    colorize
+    command-not-found
+    copyfile
+    cp
+    dirhistory
+    extract
+    git
+    history
+    sudo
+    web-search
 )
 
-# User configuration
-export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/X11/bin:/Library/TeX/texbin"
+# Extend PATH safely without overwriting system defaults
+export PATH="/usr/local/bin:$PATH"
 
-# source the oh-my-zsh file for the fancy stuff
-source $ZSH/oh-my-zsh.sh
+# Add deno completions to FPATH BEFORE oh-my-zsh runs compinit
+if [[ "$OSTYPE" == "darwin"* ]] && [[ -d "$HOME/.zsh/completions" ]]; then
+    if [[ ":$FPATH:" != *":$HOME/.zsh/completions:"* ]]; then
+        export FPATH="$HOME/.zsh/completions:$FPATH"
+    fi
+fi
+
+# Source oh-my-zsh
+source "$ZSH/oh-my-zsh.sh"
 
 
 ##############################
-# bash_profile general stuff #
+# General aliases & settings #
 ##############################
 
-# Generals
-# aliases to extend the ls command
-alias ls='ls -G'
-alias la='ls -AG'
-alias ll='ls -alhG'
-alias lt='ls -althG'
+# Weather forecasts
+alias weather='curl http://wttr.in/'
+alias weather_in_oberagger='curl http://wttr.in/Eckenhagen'
+alias weather_in_hebsack='curl http://wttr.in/Hebsack'
 
-# aliases for weather news
-alias weather='curl http://wttr\.in/'
-alias weather_in_oberagger='curl http://wttr\.in/Eckenhagen'
-alias weather_in_hebsack='curl http://wttr\.in/Hebsack'
-
-#alias to extend the ln command
+# Safer / more verbose file operations
 alias ln='ln -v'
-
-# alias to extend the mkdir command
 alias mkdir='mkdir -p'
 
-# alias for content of folder recursively
-alias content='for t in files links directories; do echo `find . -type ${t:0:1} | wc -l` $t; done 2> /dev/null'
+# Count files, links, and directories recursively
+alias content='for t in files links directories; do printf "%7d %s\n" $(find . -type ${t:0:1} 2>/dev/null | wc -l) $t; done'
 
-# alias for emacs without gui
+# Editors
 alias emacs='emacs -nw'
-
-# alias for neovim as vim
 #alias vim='nvim'
-
-# alias for micro
 alias mic='micro'
+export EDITOR='micro'
 
 # yt-dlp alias
 alias yt_dlp_best='yt-dlp -S res,codec:h264,codec:aac --merge-output-format mkv --cookies-from-browser edge'
 
-# alias for pulling of all git repos
+# Git & Oh My Zsh updates
 alias pull_all_gits='~/Code/own/shell_scripts/pull_all_gits.sh --no-stash'
-
-# alias for oh-my-zsh update
 alias omzup='omz update'
 
-# export editor variable and make vim default
-export EDITOR='micro'
-
-# define the command line language
+# Define the command line language
 export LANG=en_US.UTF-8
 
 
 ###################################
-# operating system  realted stuff #
+# Operating system related stuff  #
 ###################################
 
-# mac os specific parts
+# --- macOS specific parts ---
 if [[ "$OSTYPE" == "darwin"* ]]; then
 
-    # initialize homebrew
-    eval "$(/opt/homebrew/bin/brew shellenv)" >> /Users/$USER/.zprofile
+    # Initialize Homebrew (Apple Silicon & Intel compatible)
+    if [[ -x "/opt/homebrew/bin/brew" ]]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [[ -x "/usr/local/bin/brew" ]]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
 
-    # aliases for keeping brew clean
-    alias brewup='brew update; brew upgrade; brew cleanup; brew doctor; brew upgrade --cask'
+    # macOS specific paths
+    export PATH="/usr/local/sbin:/opt/X11/bin:/Library/TeX/texbin:$PATH"
 
-    # add path for zsh
-    export PATH="/usr/local/sbin:$PATH"
+    # Colored ls for BSD/macOS
+    alias ls='ls -G'
+    alias la='ls -AG'
+    alias ll='ls -alhG'
+    alias lt='ls -althG'
 
-    # alias to use git from Homebrew
-    alias git='/usr/local/bin/git'
+    # Keep Homebrew clean
+    alias brewup='brew update && brew upgrade && brew cleanup && brew doctor && brew upgrade --cask'
 
-    # alias to use rsync from Homebrew
-    alias rsync='/usr/local/bin/rsync'
+    # Use Homebrew ctags if installed
+    if command -v brew >/dev/null 2>&1 && [[ -x "$(brew --prefix)/bin/ctags" ]]; then
+        alias ctags="$(brew --prefix)/bin/ctags"
+    fi
 
-    # alias to use ctags from Homebrew
-    alias ctags='alias ctags=`brew --prefix`/bin/ctags'
+    # Deno environment
+    [[ -f "$HOME/.deno/env" ]] && source "$HOME/.deno/env"
 
-    # conda related stuff
+    # >>> conda initialize >>>
+    __conda_setup="$("$HOME/.opt/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
+    if [ $? -eq 0 ]; then
+        eval "$__conda_setup"
+    else
+        if [ -f "$HOME/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
+            . "$HOME/.opt/miniconda3/etc/profile.d/conda.sh"
+        else
+            export PATH="$HOME/.opt/miniconda3/bin:$PATH"
+        fi
+    fi
+    unset __conda_setup
+    # <<< conda initialize <<<
 
-      # >>> conda initialize >>>
-      # !! Contents within this block are managed by 'conda init' !!
-      __conda_setup="$('/Users/$USER/.opt/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-      if [ $? -eq 0 ]; then
-          eval "$__conda_setup"
-      else
-          if [ -f "/Users/$USER/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
-            #. "/opt/anaconda3/etc/profile.d/conda.sh"  # commented out by conda initialize
-          else
-# export PATH="/Users/sebastian/.opt/miniconda3/bin:$PATH"  # commented out by conda initialize
-          fi
-      fi
-      unset __conda_setup
-      # <<< conda initialize <<<
-
-    # Add deno completions to search path
-    if [[ ":$FPATH:" != *":/Users/$USER/.zsh/completions:"* ]]; then export FPATH="/Users/sebastian/.zsh/completions:$FPATH"; fi
-
-    . "/Users/$USER/.deno/env"
-    # Initialize zsh completions (added by deno install script)
-    autoload -Uz compinit
-    compinit
-
-# linux specific parts
+# --- Linux specific parts ---
 else
 
-   # check linux distro used
-    if [ -f /etc/os-release ]; then
-        # freedesktop.org and systemd
+    # Colored ls for GNU/Linux
+    alias ls='ls --color=auto'
+    alias la='ls -A --color=auto'
+    alias ll='ls -alh --color=auto'
+    alias lt='ls -alth --color=auto'
+
+    # Check Linux distro
+    if [[ -f /etc/os-release ]]; then
         . /etc/os-release
         OS=$NAME
         VER=$VERSION_ID
     fi
 
-	# export for calvados env
-	export PMDTECPY='/home/$USER/Code/calvados/chiffre/40_Code'
+    # Project environment variable (double quotes so $HOME expands)
+    export PMDTECPY="$HOME/Code/calvados/chiffre/40_Code"
 
-    # alias for using users vim setup when being root/sudo
+    # Alias for using user's vim setup when being root/sudo
     alias rvim='sudo -E vim'
 
     if [[ "$OS" == "Debian"* || "$OS" == "Ubuntu"* || "$OS" == "LMDE"* || "$OS" == "Linux Mint"* ]]; then
-        # alias for debian system updates
         alias sudo_update='sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean'
 
-        # conda related stuff
-
-        # >>> conda initialize >>>
-        # !! Contents within this block are managed by 'conda init' !!
-        __conda_setup="$("$HOME/.opt/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
-        if [ $? -eq 0 ]; then
-            eval "$__conda_setup"
-        else
-            if [ -f "$HOME/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
-                . "$HOME/.opt/miniconda3/etc/profile.d/conda.sh"
-            else
-                export PATH="$HOME/.opt/miniconda3/bin:$PATH"
-            fi
-        fi
-        unset __conda_setup
-        # <<< conda initialize <<<
-
-    elif [[ "$OS" == "Fedora"* ]]; then
-        # alias for fedora based system updates
-        alias sudo_update='sudo dnf update --refresh && sudo dnf autoremove && sudo dnf clean all'
-
-    elif [[ "$OS" == "Rocky Linux"* ]]; then
-        # alias for fedora based system updates
+    elif [[ "$OS" == "Fedora"* || "$OS" == "Rocky Linux"* ]]; then
         alias sudo_update='sudo dnf update --refresh && sudo dnf autoremove && sudo dnf clean all'
 
     elif [[ "$OS" == "openSUSE Leap"* ]]; then
-        # alias for opensuse based system updates
         alias sudo_update='sudo zypper refresh && sudo zypper update'
 
     else
-        echo OS not determined - some aliases cannot be defined accordingly
+        echo "OS not determined ($OS) - some aliases cannot be defined accordingly"
     fi
+
+    # >>> conda initialize >>>
+    __conda_setup="$("$HOME/.opt/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
+    if [ $? -eq 0 ]; then
+        eval "$__conda_setup"
+    else
+        if [ -f "$HOME/.opt/miniconda3/etc/profile.d/conda.sh" ]; then
+            . "$HOME/.opt/miniconda3/etc/profile.d/conda.sh"
+        else
+            export PATH="$HOME/.opt/miniconda3/bin:$PATH"
+        fi
+    fi
+    unset __conda_setup
+    # <<< conda initialize <<<
+
 fi
