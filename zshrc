@@ -1,3 +1,4 @@
+Bash
 #!/bin/zsh
 #
 #*******************************************************************************
@@ -147,13 +148,35 @@ else
         VER=$VERSION_ID
     fi
 
-    # Project environment variable (double quotes so $HOME expands)
+    # Project environment variable
     export PMDTECPY="$HOME/Code/calvados/chiffre/40_Code"
 
     # Alias for using user's vim setup when being root/sudo
     alias rvim='sudo -E vim'
 
-    if [[ "$OS" == "Debian"* || "$OS" == "Ubuntu"* || "$OS" == "LMDE"* || "$OS" == "Linux Mint"* ]]; then
+    if [[ "$OS" == "Ubuntu"* ]]; then
+        # Update APT packages + Snaps
+        alias sudo_update='sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean && sudo snap refresh'
+
+        # Install preferring Snap, falling back to APT
+        sudo_install_auto() {
+            if [[ $# -eq 0 ]]; then
+                echo "Usage: sudo_install_auto <package1> [package2 ...]"
+                return 1
+            fi
+
+            for pkg in "$@"; do
+                if snap info "$pkg" >/dev/null 2>&1; then
+                    echo "--> Snap für '$pkg' gefunden. Installiere via Snap..."
+                    sudo snap install "$pkg"
+                else
+                    echo "--> Kein Snap für '$pkg' gefunden. Weiche auf APT aus..."
+                    sudo apt install "$pkg"
+                fi
+            done
+        }
+
+    elif [[ "$OS" == "Debian"* || "$OS" == "LMDE"* || "$OS" == "Linux Mint"* ]]; then
         alias sudo_update='sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean && sudo apt clean'
 
     elif [[ "$OS" == "Fedora"* || "$OS" == "Rocky Linux"* ]]; then
