@@ -2,7 +2,7 @@
 " Title: vimrc
 " Description: vim configuration file
 " Author: Sebastian Sonntag
-" Date: 2026-02-20
+" Date: 2026-12-24
 " License: MIT
 "*******************************************************************************
 
@@ -62,7 +62,7 @@ syntax enable
 " 3. Colorscheme Configuration
 " ------------------------------------------------------------
 
-if has("termguicolors")
+if has("termguicolors") && $TERM_PROGRAM !=# 'Apple_Terminal'
   set termguicolors
 endif
 
