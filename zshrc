@@ -4,8 +4,8 @@
 # Title: zshrc
 # Description: zsh configuration file
 # Author: Sebastian Sonntag
-# Date: 2026-12-15
-# License: MIT
+# Date: 2026-12-27
+# License: MIT«
 #*******************************************************************************
 
 # Path to your oh-my-zsh installation.
@@ -108,6 +108,9 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 
     # Keep Homebrew clean
     alias brewup='brew update && brew upgrade && brew cleanup && brew doctor && brew upgrade --cask'
+
+    # Keep Macports clean
+    alias portup='sudo port selfupdate && sudo port upgrade outdated && sudo port reclaim'
 
     # Use Homebrew ctags if installed
     if command -v brew >/dev/null 2>&1 && [[ -x "$(brew --prefix)/bin/ctags" ]]; then
