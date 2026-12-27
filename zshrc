@@ -77,7 +77,10 @@ alias yt_dlp_best='yt-dlp -S res,codec:h264,codec:aac --merge-output-format mkv 
 
 # Git & Oh My Zsh updates
 alias pull_all_gits='~/Code/own/shell_scripts/pull_all_gits.sh --no-stash'
-alias omzup='omz update'
+alias omz_update='omz update'
+
+# Alias for using user's vim setup when being root/sudo
+alias rvim='sudo -E vim'
 
 # Define the command line language
 export LANG=en_US.UTF-8
@@ -107,18 +110,15 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
     alias lt='ls -althG'
 
     # Keep Homebrew clean
-    alias brewup='brew update && brew upgrade && brew cleanup && brew doctor && brew upgrade --cask'
+    alias brew_update='brew update && brew upgrade && brew cleanup && brew doctor && brew upgrade --cask'
 
     # Keep Macports clean
-    alias portup='sudo port selfupdate && sudo port upgrade outdated && sudo port reclaim'
+    alias port_update='sudo port selfupdate && sudo port upgrade outdated && sudo port reclaim'
 
     # Use Homebrew ctags if installed
     if command -v brew >/dev/null 2>&1 && [[ -x "$(brew --prefix)/bin/ctags" ]]; then
         alias ctags="$(brew --prefix)/bin/ctags"
     fi
-
-    # Deno environment
-    [[ -f "$HOME/.deno/env" ]] && source "$HOME/.deno/env"
 
     # >>> conda initialize >>>
     __conda_setup="$("$HOME/.opt/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
@@ -152,9 +152,6 @@ else
 
     # Project environment variable
     export PMDTECPY="$HOME/Code/calvados/chiffre/40_Code"
-
-    # Alias for using user's vim setup when being root/sudo
-    alias rvim='sudo -E vim'
 
     if [[ "$OS" == "Ubuntu"* ]]; then
         # Update APT packages + Snaps
