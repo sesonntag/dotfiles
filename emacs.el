@@ -1,3 +1,4 @@
+;;; init.el --- Emacs configuration file -*- lexical-binding: t; -*-
 ;;*****************************************************************************
 ;; Title: emacs
 ;; Description: emacs configuration file
