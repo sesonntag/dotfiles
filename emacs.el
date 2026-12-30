@@ -6,219 +6,274 @@
 ;; License: MIT
 ;;*****************************************************************************
 
-;; --------------------------------------------------
-;; Early Performance Optimizations
-;; --------------------------------------------------
+;;; Commentary:
+;; Translated from vimrc using Evil mode for Vim keybindings and
+;; modern built-in/MELPA packages.
 
-(setq gc-cons-threshold (* 50 1000 1000))
-(setq read-process-output-max (* 1024 1024))
-(setq inhibit-startup-screen t)
+;;; Code:
 
-(add-hook 'emacs-startup-hook
-          (lambda ()
-            (setq gc-cons-threshold (* 2 1000 1000))))
-
-;; --------------------------------------------------
-;; Package Setup
-;; --------------------------------------------------
+;; ------------------------------------------------------------
+;; 1. Core / Bootstrap & Package Management
+;; ------------------------------------------------------------
 
 (require 'package)
-
-(setq package-archives
-      '(("melpa" . "https://melpa.org/packages/")
-        ("gnu"   . "https://elpa.gnu.org/packages/")))
-
+(setq package-archives '(("melpa" . "https://melpa.org/packages/")
+                         ("gnu"   . "https://elpa.gnu.org/packages/")))
 (package-initialize)
 
 (unless package-archive-contents
   (package-refresh-contents))
 
+;; use-package ist seit Emacs 29 built-in
 (unless (package-installed-p 'use-package)
   (package-install 'use-package))
-
 (require 'use-package)
 (setq use-package-always-ensure t)
-(setq use-package-expand-minimally t)
 
-;; --------------------------------------------------
-;; Core UI (GUI + Terminal Safe)
-;; --------------------------------------------------
+;; Performance tuning (entspricht hidden, updatetime, timeoutlen, etc.)
+(setq gc-cons-threshold (* 50 1000 1000)) ; Schnellerer Start
+(setq read-process-output-max (* 1024 1024)) ; Bessere LSP-Performance
+(setq idle-update-delay 0.3)              ; Entspricht updatetime=300
+(setq use-short-answers t)                ; y/n statt yes/no
 
-(when (fboundp 'menu-bar-mode)
-  (menu-bar-mode -1))
-
-(add-hook 'after-make-frame-functions
-          (lambda (frame)
-            (with-selected-frame frame
-              (when (display-graphic-p)
-                (when (fboundp 'tool-bar-mode)
-                  (tool-bar-mode -1))
-                (when (fboundp 'scroll-bar-mode)
-                  (scroll-bar-mode -1))))))
-
-(global-display-line-numbers-mode t)
-(setq display-line-numbers-type 'relative)
-
-(global-hl-line-mode 1)
-(setq scroll-margin 5)
-(setq ring-bell-function 'ignore)
-
-(setq-default indent-tabs-mode nil)
-(setq-default tab-width 4)
-
-(global-auto-revert-mode 1)
-(setq select-enable-clipboard t)
-
-;; Backups
-(setq backup-directory-alist '(("." . "~/.emacs.d/backups")))
-(setq auto-save-default t)
-
-;; Column indicator
-(setq-default fill-column 80)
-(global-display-fill-column-indicator-mode 1)
-
-(set-language-environment "UTF-8")
-
-;; --------------------------------------------------
-;; Theme (OneDark)
-;; --------------------------------------------------
-
-(use-package doom-themes
-  :init
-  (load-theme 'doom-one t))
-
-;; --------------------------------------------------
-;; Evil (Vim Emulation)
-;; --------------------------------------------------
+;; ------------------------------------------------------------
+;; 2. Evil Mode (Vim-Emulation & Leader Key)
+;; ------------------------------------------------------------
 
 (use-package evil
   :init
-  (setq evil-want-keybinding nil)
+  (setq evil-want-integration t
+        evil-want-keybinding nil
+        evil-want-C-u-scroll t
+        evil-undo-system 'undo-redo) ; Natives Undo-System (Emacs 28+)
   :config
   (evil-mode 1))
 
-;; --------------------------------------------------
-;; Leader Key (Space)
-;; --------------------------------------------------
-
-(use-package general
+;; Vim-Bindings in anderen Modi (Magit, Treemacs, etc.)
+(use-package evil-collection
   :after evil
   :config
-  ;; Make SPC a prefix key in normal & visual state
-  (general-override-mode)
+  (evil-collection-init))
 
-  (general-create-definer my/leader
-    :states '(normal visual motion)
-    :keymaps 'override
-    :prefix "SPC")
+;; 'kj' zum Verlassen des Insert-Modes (inoremap kj <Esc>)
+(use-package evil-escape
+  :after evil
+  :config
+  (setq-default evil-escape-key-sequence "kj")
+  (setq-default evil-escape-delay 0.2)
+  (evil-escape-mode 1))
 
-  ;; Define leader bindings
-  (my/leader
-    "w" '(save-buffer :which-key "Save")
-    "q" '(kill-buffer :which-key "Kill buffer")
-    "x" '(save-buffers-kill-terminal :which-key "Exit Emacs")
-    "f" '(treemacs :which-key "File tree")
-    "b" '(ivy-switch-buffer :which-key "Switch buffer")
-    "g" '(magit-status :which-key "Magit")
-    "u" '(undo-tree-visualize :which-key "Undo tree")
-    "s" '(flyspell-mode :which-key "Spell toggle")))
+;; Leader Key (Space) & Keymaps verwalten
+(use-package general
+  :config
+  (general-create-definer my/leader-keys
+    :keymaps '(normal insert visual emacs)
+    :prefix "SPC"
+    :global-prefix "C-SPC"))
 
+;; Entspricht timeoutlen / zeigt verfügbare Leader-Tasten an
 (use-package which-key
-  :init (which-key-mode))
+  :init
+  (setq which-key-idle-delay 0.5)
+  :config
+  (which-key-mode 1))
 
-;; --------------------------------------------------
-;; Completion + Search (CtrlP Replacement)
-;; --------------------------------------------------
+;; ------------------------------------------------------------
+;; 3. Colorscheme & Statusline (onedark + lightline)
+;; ------------------------------------------------------------
 
-(use-package ivy
-  :init (ivy-mode 1)
-  :custom
-  (ivy-use-virtual-buffers t))
+(use-package doom-themes
+  :config
+  (setq doom-themes-enable-bold t
+        doom-themes-enable-italic t) ; onedark_terminal_italics = 1
+  ;; Entspricht onedark 'darker'
+  (load-theme 'doom-one t)
+  (doom-themes-visual-bell-config))
 
-(use-package counsel
-  :after ivy
-  :bind (("C-p" . counsel-find-file)))
+;; Statusline (Pendant zu lightline.vim)
+(use-package doom-modeline
+  :init (doom-modeline-mode 1)
+  :config
+  (setq doom-modeline-height 25
+        doom-modeline-buffer-file-name-style 'relative-from-project))
 
-(use-package swiper
-  :after ivy
-  :bind (("C-s" . swiper)))
+;; ------------------------------------------------------------
+;; 4. UI Settings
+;; ------------------------------------------------------------
 
-;; --------------------------------------------------
-;; File Tree
-;; --------------------------------------------------
+;; Minimale UI (kein Toolbar/Scrollbar/Menubar)
+(menu-bar-mode -1)
+(tool-bar-mode -1)
+(scroll-bar-mode -1)
+(setq inhibit-startup-message t)
 
+;; Zeilennummern (set number & set relativenumber)
+(global-display-line-numbers-mode 1)
+(setq display-line-numbers-type 'relative)
+
+;; Cursorline & Scrolloff
+(global-hl-line-mode 1)
+(setq scroll-margin 5)
+
+;; Splits (splitbelow & splitright)
+(setq split-height-threshold nil)
+(setq split-width-threshold 0)
+
+;; Spaltenmarkierung bei Spalte 81 (colorcolumn=81)
+(setq-default fill-column 80)
+(global-display-fill-column-indicator-mode 1)
+
+;; Kein Zeilenumbruch (set nowrap)
+(setq-default truncate-lines t)
+
+;; Ruler (Zeile & Spalte in Modeline)
+(column-number-mode 1)
+
+;; ------------------------------------------------------------
+;; 5. Editing Behavior & Indentation
+;; ------------------------------------------------------------
+
+(setq-default indent-tabs-mode nil) ; set expandtab
+(setq-default tab-width 4)          ; set tabstop=4 / shiftwidth=4
+
+;; Dateityp-spezifische Einrückungen
+(add-hook 'python-mode-hook (lambda () (setq tab-width 4 python-indent-offset 4)))
+(dolist (hook '(c-mode-hook c++-mode-hook html-mode-hook nxml-mode-hook
+                markdown-mode-hook latex-mode-hook ruby-mode-hook emacs-lisp-mode-hook))
+  (add-hook hook (lambda ()
+                   (setq tab-width 2)
+                   (setq-local c-basic-offset 2)
+                   (setq-local ruby-indent-level 2)
+                   (setq-local lisp-body-indent 2))))
+
+;; ------------------------------------------------------------
+;; 6. Search Behavior
+;; ------------------------------------------------------------
+
+;; ignorecase & smartcase
+(setq case-fold-search t)
+(setq search-highlight t)
+(setq isearch-lazy-highlight t)
+
+;; ------------------------------------------------------------
+;; 7. Clipboard
+;; ------------------------------------------------------------
+
+;; set clipboard=unnamedplus
+(setq select-enable-clipboard t
+      select-enable-primary t)
+
+;; ------------------------------------------------------------
+;; 8. Backup / Auto-Save / Persistent Undo
+;; ------------------------------------------------------------
+
+;; Verzeichnisse anlegen, falls nicht vorhanden
+(dolist (dir '("~/.emacs.d/backup" "~/.emacs.d/auto-save" "~/.emacs.d/undo"))
+  (unless (file-exists-p dir)
+    (make-directory dir t)))
+
+(setq backup-directory-alist '(("." . "~/.emacs.d/backup")))
+(setq auto-save-file-name-transforms '((".*" "~/.emacs.d/auto-save/" t)))
+(setq make-backup-files t)
+
+;; Persistent Undo (entspricht undofile / undodir)
+(use-package undo-fu-session
+  :config
+  (setq undo-fu-session-directory "~/.emacs.d/undo")
+  (global-undo-fu-session-mode 1))
+
+;; ------------------------------------------------------------
+;; 9. Plugin-Pendants (Navigation, Git, Comments, LSP, Linting)
+;; ------------------------------------------------------------
+
+;; File Navigation: fzf -> Vertico + Consult
+(use-package vertico
+  :init (vertico-mode 1))
+
+(use-package orderless
+  :init
+  (setq completion-styles '(orderless basic)
+        completion-category-defaults nil
+        completion-category-overrides '((file (styles partial-completion)))))
+
+(use-package consult)
+
+;; NERDTree -> Treemacs
 (use-package treemacs
-  :defer t)
+  :defer t
+  :config
+  (setq treemacs-width 30))
 
-;; --------------------------------------------------
-;; Git
-;; --------------------------------------------------
+(use-package treemacs-evil
+  :after (treemacs evil))
 
+;; Git: vim-fugitive -> Magit
 (use-package magit
-  :defer t)
+  :commands magit-status)
 
-(use-package git-gutter
-  :init (global-git-gutter-mode +1))
+;; Git Gutter: vim-signify -> diff-hl
+(use-package diff-hl
+  :config
+  (global-diff-hl-mode 1)
+  (add-hook 'magit-pre-refresh-hook 'diff-hl-magit-pre-refresh)
+  (add-hook 'magit-post-refresh-hook 'diff-hl-magit-post-refresh))
 
-;; --------------------------------------------------
-;; Linting
-;; --------------------------------------------------
+;; Comment toggling: vim-commentary -> evil-commentary
+(use-package evil-commentary
+  :after evil
+  :config
+  (evil-commentary-mode 1))
 
-(use-package flycheck
-  :init (global-flycheck-mode))
+;; Native LSP: vim-lsp -> Eglot (built-in ab Emacs 29)
+(use-package eglot
+  :ensure nil
+  :hook ((python-mode c-mode c++-mode ruby-mode) . eglot-ensure)
+  :config
+  (setq eglot-autoshutdown t))
 
-;; --------------------------------------------------
-;; Completion Engine
-;; --------------------------------------------------
+;; Linting: ALE -> Flymake (built-in, harmoniert direkt mit Eglot)
+(add-hook 'prog-mode-hook #'flymake-mode)
 
-(use-package company
-  :init (global-company-mode 1))
+;; ------------------------------------------------------------
+;; 10. Autocommands
+;; ------------------------------------------------------------
 
-;; --------------------------------------------------
-;; Snippets
-;; --------------------------------------------------
-
-(use-package yasnippet
-  :init (yas-global-mode 1))
-
-;; --------------------------------------------------
-;; Undo Tree
-;; --------------------------------------------------
-
-(use-package undo-tree
-  :init (global-undo-tree-mode))
-
-;; --------------------------------------------------
-;; Folding
-;; --------------------------------------------------
-
-(add-hook 'prog-mode-hook 'hs-minor-mode)
-
-;; --------------------------------------------------
-;; Whitespace Cleanup
-;; --------------------------------------------------
-
+;; Trailing whitespace beim Speichern entfernen
 (add-hook 'before-save-hook #'delete-trailing-whitespace)
 
-;; --------------------------------------------------
-;; Start Screen
-;; --------------------------------------------------
+;; Letzte Cursor-Position wiederherstellen
+(save-place-mode 1)
 
-(use-package dashboard
-  :init
-  (dashboard-setup-startup-hook))
+;; ------------------------------------------------------------
+;; 11. Keymaps (mit Space als Leader)
+;; ------------------------------------------------------------
 
-;; --------------------------------------------------
-;; Auto reload init.el
-;; --------------------------------------------------
+(my/leader-keys
+  ;; Basic
+  "w"  '(save-buffer :which-key "Save file")
+  "q"  '(evil-quit :which-key "Quit window")
+  "x"  '(evil-save-and-close :which-key "Save & Quit")
 
-(defun my/reload-init-file ()
-  (interactive)
-  (load-file user-init-file)
-  (message "Config reloaded."))
+  ;; File Navigation
+  "n"  '(treemacs :which-key "Toggle Treemacs")
+  "ff" '(find-file :which-key "Find file")
+  "fg" '(consult-git-grep :which-key "Git grep / files")
 
-(add-hook 'after-save-hook
-          (lambda ()
-            (when (string-equal (file-truename user-init-file)
-                                (file-truename buffer-file-name))
-              (my/reload-init-file))))
+  ;; Search highlight löschen
+  "/"  '(evil-ex-nohighlight :which-key "Clear search highlight")
+
+  ;; Buffer Navigation
+  "bn" '(next-buffer :which-key "Next buffer")
+  "bp" '(previous-buffer :which-key "Previous buffer")
+  "bd" '(kill-current-buffer :which-key "Delete buffer")
+
+  ;; LSP (Eglot)
+  "gd" '(xref-find-definitions :which-key "Go to definition")
+  "gr" '(xref-find-references :which-key "Find references")
+  "rn" '(eglot-rename :which-key "Rename symbol")
+  "ca" '(eglot-code-actions :which-key "Code action")
+
+  ;; Git (Bonus für Magit)
+  "gs" '(magit-status :which-key "Git status"))
+
+;;; init.el ends here
