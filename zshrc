@@ -39,6 +39,9 @@ plugins=(
 # Extend PATH safely without overwriting system defaults
 export PATH="/usr/local/bin:$PATH"
 
+# Extend PATH for bin folder in dotfiles safely without overwriting system defaults
+export PATH="$HOME/Code/own/dotfiles/bin:/usr/local/bin:$PATH"
+
 # Add deno completions to FPATH BEFORE oh-my-zsh runs compinit
 if [[ "$OSTYPE" == "darwin"* ]] && [[ -d "$HOME/.zsh/completions" ]]; then
     if [[ ":$FPATH:" != *":$HOME/.zsh/completions:"* ]]; then
@@ -75,13 +78,9 @@ export EDITOR='micro'
 # yt-dlp alias
 alias yt_dlp_best='yt-dlp -S res,codec:h264,codec:aac --merge-output-format mkv --cookies-from-browser edge'
 
-# Custom scripts from own shell_scripts repo
-if [[ -d "$HOME/Code/own/shell_scripts" ]]; then
-    alias pull_all_gits="$HOME/Code/own/shell_scripts/pull_all_gits.sh --no-stash"
-    alias check_cpu_load="$HOME/Code/own/shell_scripts/check_cpu_load.sh"
-else
-    echo "shell_scripts repo not cloned to this machine"
-fi
+# Custom script aliases (scripts are in PATH via dotfiles/bin)
+alias pull_all_gits='pull_all_gits.sh --no-stash'
+alias check_cpu_load='check_cpu_load.sh'
 
 # Oh My Zsh updates
 alias omz_update='omz update'
