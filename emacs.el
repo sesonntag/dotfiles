@@ -101,11 +101,10 @@
 ;; 4. UI Settings
 ;; ------------------------------------------------------------
 
-;; Minimale UI (kein Toolbar/Scrollbar/Menubar)
-(menu-bar-mode -1)
-(tool-bar-mode -1)
-(scroll-bar-mode -1)
-(setq inhibit-startup-message t)
+;; Minimale UI (kein Toolbar/Scrollbar/Menubar – sicher für Terminal & GUI)
+(when (fboundp 'menu-bar-mode)   (menu-bar-mode -1))
+(when (fboundp 'tool-bar-mode)   (tool-bar-mode -1))
+(when (fboundp 'scroll-bar-mode) (scroll-bar-mode -1))
 
 ;; Zeilennummern (set number & set relativenumber)
 (global-display-line-numbers-mode 1)
