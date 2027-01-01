@@ -36,11 +36,11 @@ plugins=(
     web-search
 )
 
-# Extend PATH safely without overwriting system defaults
-export PATH="/usr/local/bin:$PATH"
+# Determine the actual directory of the dotfiles repo (resolves symlink of ~/.zshrc)
+export DOTFILES_DIR="${${(%):-%x}:A:h}"
 
-# Extend PATH for bin folder in dotfiles safely without overwriting system defaults
-export PATH="$HOME/Code/own/dotfiles/bin:/usr/local/bin:$PATH"
+# Extend PATH safely without overwriting system defaults
+export PATH="$DOTFILES_DIR/bin:/usr/local/bin:$PATH"
 
 # Add deno completions to FPATH BEFORE oh-my-zsh runs compinit
 if [[ "$OSTYPE" == "darwin"* ]] && [[ -d "$HOME/.zsh/completions" ]]; then
