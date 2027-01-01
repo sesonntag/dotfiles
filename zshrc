@@ -4,7 +4,7 @@
 # Title: zshrc
 # Description: zsh configuration file
 # Author: Sebastian Sonntag
-# Date: 2026-12-30
+# Date: 2027-01-01
 # License: MIT
 #*******************************************************************************
 
@@ -56,6 +56,9 @@ source "$ZSH/oh-my-zsh.sh"
 ##############################
 # General aliases & settings #
 ##############################
+
+# Go to dotfiles repo
+alias dot='cd "$DOTFILES_DIR"'
 
 # Weather forecasts
 alias weather='curl http://wttr.in/'
